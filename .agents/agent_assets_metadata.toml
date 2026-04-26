@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "NboAnrYY4Iann1Wp37_sc"
+uri = "file://artifacts/cosmic-chronicles/public/images/hero-bg.png"
+type = "image"
+title = "Cinematic deep space nebula"
+
+[[generated]]
+id = "utRmXbTlL7mPG6iIMDHZa"
+uri = "file://artifacts/cosmic-chronicles/public/images/black-hole.png"
+type = "image"
+title = "Black hole accretion disk"
+
+[[generated]]
+id = "-fxLiPF_IfQBY8gQmtH8f"
+uri = "file://artifacts/cosmic-chronicles/public/images/spacetime.png"
+type = "image"
+title = "Spacetime curvature grid"

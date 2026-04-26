@@ -25,3 +25,11 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+- `cosmic-chronicles` — Single-page cinematic showcase site for "Cosmic Chronicles", a creator who makes astrophysics/space-themed videos. Built with React + Vite + Tailwind + framer-motion. Frontend-only (no backend). Served at `/` in this workspace.
+
+## Vercel Deployment
+
+The repo includes a `vercel.json` at the root configured to build and deploy the `cosmic-chronicles` artifact. See `VERCEL_DEPLOY.md` for one-click instructions.
