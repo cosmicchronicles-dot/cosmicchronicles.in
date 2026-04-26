@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ExternalLink, Eye, Users, ChevronDown } from "lucide-react";
-import gridImg from "@assets/Screenshot_2026-04-27-01-40-41-97_1c337646f29875672b5a61192b90_1777234315127.jpg";
-import fbImg from "@assets/Screenshot_2026-04-27-01-40-12-50_a23b203fd3aafc6dcb84e438dda6_1777234315212.jpg";
+import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight } from "lucide-react";
+
+const INSTAGRAM_URL = "https://www.instagram.com/cosmicchronicles.in?igsh=MXU3djhsYWxqaWpldw==";
+const FACEBOOK_URL = "https://www.facebook.com/share/18WesKetYe/";
 
 function Starfield() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -170,32 +171,75 @@ export default function Home() {
       {/* Gallery / Transmissions */}
       <section className="relative py-32 z-10 bg-background border-t border-white/5">
         <div className="container px-4 md:px-6">
-          <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">Transmissions from the Void</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <motion.div 
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">Transmissions from the Void</h2>
+            <p className="text-lg text-muted-foreground">Follow the journey across the cosmos. New visuals, theories, and discoveries every week.</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <motion.a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit Cosmic Chronicles on Instagram"
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className="rounded-2xl overflow-hidden border border-white/10 relative group"
+              whileHover={{ y: -6 }}
+              className="group relative block rounded-2xl overflow-hidden border border-white/10 p-10 md:p-12 bg-gradient-to-br from-[#3a0a4a] via-[#831843] to-[#c2410c] transition-shadow hover:shadow-[0_20px_80px_-20px_rgba(236,72,153,0.6)]"
             >
-              <img src={gridImg} alt="Cosmic Chronicles Instagram" className="w-full h-auto object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-8">
-                <p className="font-mono text-primary text-sm">Visual Archive [Instagram]</p>
+              <div className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity">
+                <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-pink-500 blur-3xl" />
+                <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-orange-400 blur-3xl" />
               </div>
-            </motion.div>
-            <motion.div 
+              <div className="relative flex flex-col h-full min-h-[220px]">
+                <div className="flex items-start justify-between mb-8">
+                  <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
+                    <Instagram className="w-7 h-7 text-white" />
+                  </div>
+                  <ArrowUpRight className="w-6 h-6 text-white/70 group-hover:text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </div>
+                <p className="font-mono text-xs text-white/60 uppercase tracking-[0.2em] mb-2">Instagram</p>
+                <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">@cosmicchronicles.in</h3>
+                <p className="text-white/70">Daily cosmic visuals, deep-space art, and astrophysics breakdowns.</p>
+              </div>
+            </motion.a>
+
+            <motion.a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit Cosmic Chronicles on Facebook"
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="rounded-2xl overflow-hidden border border-white/10 relative group bg-[#0a0a0a]"
+              transition={{ duration: 0.8, delay: 0.15 }}
+              whileHover={{ y: -6 }}
+              className="group relative block rounded-2xl overflow-hidden border border-white/10 p-10 md:p-12 bg-gradient-to-br from-[#0a1a3a] via-[#1e3a8a] to-[#0ea5e9] transition-shadow hover:shadow-[0_20px_80px_-20px_rgba(59,130,246,0.6)]"
             >
-              <img src={fbImg} alt="Cosmic Chronicles Facebook" className="w-full h-auto object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 object-top" />
-               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-8">
-                <p className="font-mono text-secondary text-sm">Community [Facebook]</p>
+              <div className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity">
+                <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-blue-400 blur-3xl" />
+                <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-cyan-400 blur-3xl" />
               </div>
-            </motion.div>
+              <div className="relative flex flex-col h-full min-h-[220px]">
+                <div className="flex items-start justify-between mb-8">
+                  <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
+                    <Facebook className="w-7 h-7 text-white" />
+                  </div>
+                  <ArrowUpRight className="w-6 h-6 text-white/70 group-hover:text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </div>
+                <p className="font-mono text-xs text-white/60 uppercase tracking-[0.2em] mb-2">Facebook</p>
+                <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">Cosmic Chronicles</h3>
+                <p className="text-white/70">Long-form cosmic stories and a community of curious minds.</p>
+              </div>
+            </motion.a>
           </div>
         </div>
       </section>
