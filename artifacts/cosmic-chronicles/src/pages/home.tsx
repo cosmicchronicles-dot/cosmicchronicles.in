@@ -187,7 +187,7 @@ export default function Home() {
               transition={{ duration: 1 }}
             >
               <h2 className="text-3xl md:text-5xl font-bold mb-6 leading-tight">
-                Exploring the wonders of the Universe through the lens of AI.
+                Where ancient light meets a new kind of intelligence.
               </h2>
               <p className="text-lg text-muted-foreground mb-8 font-light leading-relaxed">
                 From the violence of a singularity to the impossible beauty of a galaxy 13 billion light years away, we visualize the theoretical and the unimaginable. We dive past the Schwarzschild radius into the heart of black holes, explore quantum entanglement, and question the holographic principle.
