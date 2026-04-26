@@ -1,9 +1,82 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight } from "lucide-react";
+import heroAstronaut from "@assets/IMG-20260427-WA0008_1777236041735.jpg";
+import brandedAstronaut from "@assets/IMG-20260427-WA0006_1777236041670.jpg";
+import blackHoleClose from "@assets/IMG_20260427_020652_1777236041892.jpg";
+import astronautDrift from "@assets/IMG-20260427-WA0009_1777236041769.jpg";
+import astronautApproach from "@assets/IMG-20260427-WA0005_1777236041802.jpg";
+import helmetReflection from "@assets/IMG_20260427_020629_1777236041848.jpg";
 
 const INSTAGRAM_URL = "https://www.instagram.com/cosmicchronicles.in?igsh=MXU3djhsYWxqaWpldw==";
 const FACEBOOK_URL = "https://www.facebook.com/share/18WesKetYe/";
+
+function FloatingHeader() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <motion.header
+      initial={{ y: -40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.8, delay: 0.2 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? "backdrop-blur-xl bg-background/70 border-b border-white/10"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="container mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center justify-between">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="flex items-center gap-2 group"
+          aria-label="Cosmic Chronicles — back to top"
+        >
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 animate-ping" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
+          </span>
+          <span className="font-mono text-[10px] md:text-xs uppercase tracking-[0.3em] text-foreground/90 group-hover:text-primary transition-colors">
+            Cosmic Chronicles
+          </span>
+        </a>
+
+        <nav className="flex items-center gap-2 md:gap-3">
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Instagram in a new tab"
+            className="group relative flex items-center justify-center h-9 w-9 md:h-10 md:w-10 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 hover:border-white/30 transition-all overflow-hidden"
+          >
+            <span className="absolute inset-0 bg-gradient-to-br from-pink-500 via-fuchsia-500 to-orange-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Instagram className="relative w-4 h-4 md:w-[18px] md:h-[18px] text-white" />
+          </a>
+          <a
+            href={FACEBOOK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Facebook in a new tab"
+            className="group relative flex items-center justify-center h-9 w-9 md:h-10 md:w-10 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 hover:border-white/30 transition-all overflow-hidden"
+          >
+            <span className="absolute inset-0 bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Facebook className="relative w-4 h-4 md:w-[18px] md:h-[18px] text-white" />
+          </a>
+        </nav>
+      </div>
+    </motion.header>
+  );
+}
 
 function Starfield() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,7 +113,8 @@ export default function Home() {
   const opacityHero = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
 
   return (
-    <main className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
+    <main id="top" className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
+      <FloatingHeader />
       <Starfield />
 
       {/* Hero Section */}
@@ -50,11 +124,12 @@ export default function Home() {
           className="absolute inset-0 z-0"
         >
           <img 
-            src="/images/hero-bg.png" 
-            alt="Deep space nebula" 
-            className="w-full h-full object-cover object-center opacity-40 mix-blend-lighten"
+            src={heroAstronaut}
+            alt="Astronaut drifting toward a luminous black hole" 
+            className="w-full h-full object-cover object-center opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/30 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/40 via-transparent to-background/40" />
         </motion.div>
 
         <div className="relative z-10 container px-4 md:px-6 flex flex-col items-center text-center">
@@ -121,7 +196,8 @@ export default function Home() {
               transition={{ duration: 1.2 }}
               className="relative aspect-square rounded-2xl overflow-hidden border border-white/10"
             >
-              <img src="/images/black-hole.png" alt="Black hole accretion disk" className="w-full h-full object-cover" />
+              <img src={blackHoleClose} alt="Black hole accretion disk" className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
             </motion.div>
           </div>
         </div>
@@ -240,6 +316,104 @@ export default function Home() {
                 <p className="text-white/70">Long-form cosmic stories and a community of curious minds.</p>
               </div>
             </motion.a>
+          </div>
+        </div>
+      </section>
+
+      {/* Visual Catalogue */}
+      <section className="relative py-32 md:py-40 z-10 bg-background overflow-hidden">
+        <div className="container px-4 md:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary mb-4">The Catalogue</p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-6">A Visual Record of the Infinite</h2>
+            <p className="text-lg text-muted-foreground">Frames pulled from the journey — astronauts at the edge of singularities, accretion disks burning in silence, lone figures swallowed by spacetime.</p>
+          </motion.div>
+
+          <div className="grid grid-cols-12 gap-3 md:gap-5 max-w-6xl mx-auto">
+            {/* Featured branded image */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 1 }}
+              className="col-span-12 md:col-span-7 row-span-2 relative rounded-2xl overflow-hidden border border-white/10 group aspect-square md:aspect-auto"
+            >
+              <img
+                src={brandedAstronaut}
+                alt="Cosmic Chronicles brand — astronaut floating in a purple nebula"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+                <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary mb-2">Featured</p>
+                <h3 className="text-2xl md:text-4xl font-bold">The Voyager</h3>
+                <p className="text-muted-foreground mt-2 max-w-md">A signal from the void, signed in violet and gold.</p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+              className="col-span-6 md:col-span-5 relative rounded-2xl overflow-hidden border border-white/10 group aspect-[4/5] md:aspect-auto"
+            >
+              <img
+                src={astronautApproach}
+                alt="Astronaut approaching a luminous black hole"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/80 mb-1">No. 02</p>
+                <h4 className="text-lg md:text-xl font-bold">Threshold</h4>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="col-span-6 md:col-span-5 relative rounded-2xl overflow-hidden border border-white/10 group aspect-[4/5] md:aspect-auto"
+            >
+              <img
+                src={astronautDrift}
+                alt="Astronaut drifting through a starfield"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-secondary/90 mb-1">No. 03</p>
+                <h4 className="text-lg md:text-xl font-bold">Free Fall</h4>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="col-span-12 md:col-span-12 relative rounded-2xl overflow-hidden border border-white/10 group aspect-[16/7]"
+            >
+              <img
+                src={helmetReflection}
+                alt="Astronaut helmet reflecting deep space"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-[1500ms] ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-background via-background/30 to-transparent" />
+              <div className="absolute inset-y-0 left-0 flex flex-col justify-center p-6 md:p-12 max-w-md">
+                <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary mb-3">No. 04</p>
+                <h4 className="text-2xl md:text-4xl font-bold mb-3">The Reflection</h4>
+                <p className="text-muted-foreground">What the visor sees, the universe whispers back.</p>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
