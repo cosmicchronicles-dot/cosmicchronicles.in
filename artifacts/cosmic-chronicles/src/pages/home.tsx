@@ -7,6 +7,7 @@ import blackHoleClose from "@assets/IMG_20260427_020652_1777236041892.jpg";
 import astronautDrift from "@assets/IMG-20260427-WA0009_1777236041769.jpg";
 import astronautApproach from "@assets/IMG-20260427-WA0005_1777236041802.jpg";
 import helmetReflection from "@assets/IMG_20260427_020629_1777236041848.jpg";
+import introVideo from "@assets/VID-20260419-WA0033(1)_1777236102754.mp4";
 
 const INSTAGRAM_URL = "https://www.instagram.com/cosmicchronicles.in?igsh=MXU3djhsYWxqaWpldw==";
 const FACEBOOK_URL = "https://www.facebook.com/share/18WesKetYe/";
@@ -123,13 +124,19 @@ export default function Home() {
           style={{ y: yBg, opacity: opacityHero }}
           className="absolute inset-0 z-0"
         >
-          <img 
-            src={heroAstronaut}
-            alt="Astronaut drifting toward a luminous black hole" 
-            className="w-full h-full object-cover object-center opacity-70"
+          <video
+            src={introVideo}
+            poster={heroAstronaut}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            className="w-full h-full object-cover object-center opacity-80"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/30 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/20 to-background" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/40 via-transparent to-background/40" />
+          <div className="absolute inset-0 bg-background/15" />
         </motion.div>
 
         <div className="relative z-10 container px-4 md:px-6 flex flex-col items-center text-center">
