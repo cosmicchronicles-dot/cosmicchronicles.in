@@ -121,7 +121,7 @@ function FloatingHeader() {
             </span>
             <Mail className="relative w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
             <span className="relative font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold text-white">
-              VIP · Collab
+              Email
             </span>
           </a>
         </nav>
@@ -627,7 +627,7 @@ export default function Home() {
                 Send a Signal
               </span>
               <span className="relative font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] text-white/80 hidden sm:inline">
-                · VIP Inbox
+                · Direct Inbox
               </span>
             </a>
 
