@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight } from "lucide-react";
+import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send } from "lucide-react";
 import heroAstronaut from "@assets/IMG-20260427-WA0008_1777236041735.jpg";
 import brandedAstronaut from "@assets/IMG-20260427-WA0006_1777236041670.jpg";
 import blackHoleClose from "@assets/IMG_20260427_020652_1777236041892.jpg";
@@ -11,6 +11,41 @@ import introVideo from "@assets/VID-20260419-WA0033(1)_1777236102754.mp4";
 
 const INSTAGRAM_URL = "https://www.instagram.com/cosmicchronicles.in?igsh=MXU3djhsYWxqaWpldw==";
 const FACEBOOK_URL = "https://www.facebook.com/share/18WesKetYe/";
+const EMAIL = "cosmicchronicles483@gmail.com";
+const MAILTO = `mailto:${EMAIL}?subject=Collaboration%20%E2%80%94%20Cosmic%20Chronicles&body=Hi%20Cosmic%20Chronicles%20team%2C%0A%0AI%27d%20like%20to%20connect%20regarding%3A%20`;
+
+const QUOTES = [
+  {
+    text: "Somewhere, something incredible is waiting to be known.",
+    author: "Carl Sagan",
+    role: "Astrophysicist · Cosmos",
+  },
+  {
+    text: "Look up at the stars and not down at your feet. Try to make sense of what you see, and wonder about what makes the universe exist. Be curious.",
+    author: "Stephen Hawking",
+    role: "Theoretical Physicist · A Brief History of Time",
+  },
+  {
+    text: "I would rather have questions that can't be answered than answers that can't be questioned.",
+    author: "Richard Feynman",
+    role: "Quantum Physicist · Nobel Laureate",
+  },
+  {
+    text: "We have peered into a new world, and have seen that it is more mysterious and more complex than we had imagined.",
+    author: "Vera Rubin",
+    role: "Pioneer of Dark Matter — long overlooked, never wrong",
+  },
+  {
+    text: "The simple is the seal of the true. And beauty is the splendor of truth.",
+    author: "Subrahmanyan Chandrasekhar",
+    role: "Astrophysicist · Nobel Laureate",
+  },
+  {
+    text: "Science is a great game. It is inspiring and refreshing — the playing field is the universe itself.",
+    author: "Jocelyn Bell Burnell",
+    role: "Discovered Pulsars · Denied the Nobel she earned",
+  },
+];
 
 function FloatingHeader() {
   const [scrolled, setScrolled] = useState(false);
@@ -72,6 +107,22 @@ function FloatingHeader() {
           >
             <span className="absolute inset-0 bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity" />
             <Facebook className="relative w-4 h-4 md:w-[18px] md:h-[18px] text-white" />
+          </a>
+
+          <a
+            href={MAILTO}
+            aria-label={`Email ${EMAIL} for collaboration`}
+            className="group relative ml-1 md:ml-2 inline-flex items-center gap-2 h-9 md:h-10 pl-3 md:pl-4 pr-3 md:pr-5 rounded-full overflow-hidden border border-primary/40 bg-gradient-to-r from-primary/20 via-secondary/20 to-primary/20 hover:border-primary/80 transition-all cosmic-glow"
+          >
+            <span className="absolute inset-0 bg-gradient-to-r from-primary via-fuchsia-500 to-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-70 animate-ping" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-300" />
+            </span>
+            <Mail className="relative w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
+            <span className="relative font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold text-white">
+              VIP · Collab
+            </span>
           </a>
         </nav>
       </div>
@@ -425,6 +476,53 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Voices from the Void — quotes */}
+      <section className="relative py-32 md:py-40 z-10 bg-background overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.04] bg-[radial-gradient(circle_at_30%_20%,#a855f7,transparent_50%),radial-gradient(circle_at_80%_70%,#f97316,transparent_50%)]" />
+        <div className="container relative px-4 md:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary mb-4">In Their Own Words</p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-6">Voices from the Void</h2>
+            <p className="text-lg text-muted-foreground">
+              The minds that taught us to look up — the famous, and the ones the textbooks forgot.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 max-w-6xl mx-auto">
+            {QUOTES.map((q, i) => (
+              <motion.figure
+                key={q.author}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.6, delay: i * 0.08 }}
+                className="group relative flex flex-col p-7 md:p-8 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01] hover:border-primary/40 transition-all duration-500 overflow-hidden"
+              >
+                <span className="absolute -top-4 -left-2 text-[120px] leading-none font-serif text-primary/10 select-none pointer-events-none group-hover:text-primary/20 transition-colors">
+                  &ldquo;
+                </span>
+                <Quote className="relative w-5 h-5 text-primary/70 mb-5" />
+                <blockquote className="relative text-base md:text-lg leading-relaxed text-foreground/90 mb-6 flex-1">
+                  {q.text}
+                </blockquote>
+                <figcaption className="relative pt-5 border-t border-white/10">
+                  <div className="font-bold text-foreground">{q.author}</div>
+                  <div className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
+                    {q.role}
+                  </div>
+                </figcaption>
+              </motion.figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Metrics */}
       <section className="relative py-24 z-10 bg-white/5 border-y border-white/10">
         <div className="container px-4 md:px-6">
@@ -474,6 +572,79 @@ export default function Home() {
                 <p className="text-sm font-mono text-muted-foreground uppercase tracking-wider">Curiosity</p>
              </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Contact / Collaborate */}
+      <section className="relative py-32 md:py-40 z-10 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-background to-secondary/10" />
+        <div className="absolute inset-0 opacity-40 bg-[radial-gradient(ellipse_at_center,rgba(168,85,247,0.25),transparent_60%)]" />
+        <div className="container relative z-10 px-4 md:px-6 max-w-4xl mx-auto text-center">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="font-mono text-xs uppercase tracking-[0.3em] text-primary mb-5"
+          >
+            Direct Line · For Work, Press &amp; Collaboration
+          </motion.p>
+          <motion.h2
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.05 }}
+            className="text-4xl md:text-6xl font-bold mb-6 leading-tight"
+          >
+            Got a question about the universe — or a project worth chasing?
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="text-lg text-muted-foreground mb-12 max-w-2xl mx-auto"
+          >
+            Whether you want to discuss the work, collaborate on a film, sponsor a series, or just say hello — the inbox is open. Real replies, no auto-responders.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.25 }}
+            className="flex flex-col items-center gap-5"
+          >
+            <a
+              href={MAILTO}
+              aria-label={`Send an email to ${EMAIL}`}
+              className="group relative inline-flex items-center gap-3 md:gap-4 px-7 md:px-10 py-4 md:py-5 rounded-full overflow-hidden cosmic-glow border border-primary/40 hover:border-primary transition-all"
+            >
+              <span className="absolute inset-0 bg-gradient-to-r from-primary via-fuchsia-500 to-secondary" />
+              <span className="absolute inset-0 bg-gradient-to-r from-secondary via-fuchsia-500 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              <Send className="relative w-5 h-5 text-white" />
+              <span className="relative text-base md:text-lg font-bold text-white tracking-wide">
+                Send a Signal
+              </span>
+              <span className="relative font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] text-white/80 hidden sm:inline">
+                · VIP Inbox
+              </span>
+            </a>
+
+            <a
+              href={MAILTO}
+              className="group inline-flex items-center gap-2 font-mono text-sm md:text-base text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+              <span className="border-b border-dashed border-muted-foreground/40 group-hover:border-primary pb-0.5">
+                {EMAIL}
+              </span>
+            </a>
+
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground/70 mt-2">
+              Typical reply window · 24–72 hrs
+            </p>
+          </motion.div>
         </div>
       </section>
 
