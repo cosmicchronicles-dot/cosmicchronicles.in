@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send } from "lucide-react";
+import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send, Play } from "lucide-react";
 import heroAstronaut from "@assets/IMG-20260427-WA0008_1777236041735.jpg";
 import brandedAstronaut from "@assets/IMG-20260427-WA0006_1777236041670.jpg";
 import blackHoleClose from "@assets/IMG_20260427_020652_1777236041892.jpg";
@@ -8,6 +8,17 @@ import astronautDrift from "@assets/IMG-20260427-WA0009_1777236041769.jpg";
 import astronautApproach from "@assets/IMG-20260427-WA0005_1777236041802.jpg";
 import helmetReflection from "@assets/IMG_20260427_020629_1777236041848.jpg";
 import introVideo from "@assets/VID-20260419-WA0033(1)_1777236102754.mp4";
+
+// ─── UPDATE THIS to feature any YouTube video ───────────────────────────────
+// Paste your YouTube URL, e.g. https://www.youtube.com/watch?v=XXXXXXXXXXX
+// and copy the video ID (the part after "v=") into FEATURED_VIDEO.id below.
+const FEATURED_VIDEO = {
+  id: "e-P5IFTqB98",                   // ← replace with your video ID
+  title: "Black Holes Explained — From Birth to Death",
+  description: "How do black holes form, grow, and eventually die? A cinematic deep-dive into the most extreme objects in the known universe — and what happens when they finally run out of energy.",
+  channel: "Cosmic Chronicles",
+};
+// ─────────────────────────────────────────────────────────────────────────────
 
 const INSTAGRAM_URL = "https://www.instagram.com/cosmicchronicles.in?igsh=MXU3djhsYWxqaWpldw==";
 const FACEBOOK_URL = "https://www.facebook.com/share/18WesKetYe/";
@@ -617,6 +628,92 @@ export default function Home() {
               </div>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Now Playing — featured video */}
+      <section className="relative py-32 md:py-40 z-10 bg-background overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.06] bg-[radial-gradient(ellipse_at_center,#a855f7,transparent_55%)]" />
+        <div className="container relative px-4 md:px-6 max-w-5xl mx-auto">
+
+          {/* Section header */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12"
+          >
+            <div>
+              <div className="flex items-center gap-2.5 mb-3">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75 animate-ping" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500" />
+                </span>
+                <span className="font-mono text-xs uppercase tracking-[0.3em] text-rose-400">Now Playing</span>
+              </div>
+              <h2 className="text-4xl md:text-5xl font-bold leading-tight">Featured Release</h2>
+            </div>
+            <a
+              href={`https://www.youtube.com/watch?v=${FEATURED_VIDEO.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground hover:text-primary transition-colors shrink-0"
+            >
+              Watch on YouTube
+              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </a>
+          </motion.div>
+
+          {/* Video embed card */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.9 }}
+            className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/40 transition-all duration-500 cosmic-glow"
+          >
+            {/* Cinematic top-bar chrome */}
+            <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background/80 to-transparent pointer-events-none">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-green-400/80" />
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/40">
+                {FEATURED_VIDEO.channel}
+              </span>
+            </div>
+
+            {/* 16:9 iframe wrapper */}
+            <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+              <iframe
+                src={`https://www.youtube.com/embed/${FEATURED_VIDEO.id}?rel=0&modestbranding=1&color=white`}
+                title={FEATURED_VIDEO.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full border-0"
+              />
+            </div>
+          </motion.div>
+
+          {/* Title + description below the player */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="mt-8 flex flex-col md:flex-row md:items-start gap-6 md:gap-10"
+          >
+            <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 shrink-0">
+              <Play className="w-5 h-5 text-rose-400 fill-rose-400" />
+            </div>
+            <div>
+              <h3 className="text-xl md:text-2xl font-bold mb-2">{FEATURED_VIDEO.title}</h3>
+              <p className="text-muted-foreground leading-relaxed max-w-3xl">{FEATURED_VIDEO.description}</p>
+            </div>
+          </motion.div>
+
         </div>
       </section>
 
