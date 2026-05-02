@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, subscribersTable } from "@workspace/db";
 import { subscribeRequestSchema } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { sendNewSubscriberAlert } from "../lib/mailer";
 
 const router: IRouter = Router();
 
@@ -34,6 +35,9 @@ router.post("/subscribe", async (req, res) => {
 
     req.log.info({ email }, "New subscriber");
     res.status(201).json({ message: "subscribed" });
+
+    // Fire-and-forget — don't block the response
+    sendNewSubscriberAlert(email.toLowerCase(), name ?? null);
   } catch (err) {
     req.log.error({ err }, "Subscribe error");
     res.status(500).json({ error: "Something went wrong. Please try again." });
