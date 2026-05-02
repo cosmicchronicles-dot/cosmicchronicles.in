@@ -289,6 +289,157 @@ function CountUp({ to, suffix = "", decimals = 0 }: { to: number; suffix?: strin
   return <span ref={ref}>0{suffix}</span>;
 }
 
+type SubscribeState = "idle" | "loading" | "success" | "already" | "error";
+
+function SubscribeSection() {
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [state, setState] = useState<SubscribeState>("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setState("loading");
+    setErrorMsg("");
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), name: name.trim() || undefined }),
+      });
+      const data = await res.json();
+      if (res.status === 201) setState("success");
+      else if (res.status === 200 && data.message === "already_subscribed") setState("already");
+      else { setState("error"); setErrorMsg(data.error ?? "Something went wrong."); }
+    } catch {
+      setState("error");
+      setErrorMsg("Network error. Please try again.");
+    }
+  };
+
+  return (
+    <section className="relative py-32 md:py-40 z-10 overflow-hidden border-t border-white/5">
+      <div className="absolute inset-0 pointer-events-none opacity-[0.07] bg-[radial-gradient(ellipse_at_bottom,#a855f7,transparent_60%)]" />
+
+      <div className="container relative px-4 md:px-6 max-w-3xl mx-auto text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7 }}
+        >
+          <div className="flex items-center justify-center gap-2.5 mb-5">
+            <span className="h-px w-10 bg-primary/40" />
+            <span className="font-mono text-xs uppercase tracking-[0.3em] text-primary">Mission Briefing</span>
+            <span className="h-px w-10 bg-primary/40" />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">
+            Subscribe to the Universe
+          </h2>
+          <p className="text-lg text-muted-foreground mb-12 max-w-xl mx-auto">
+            Get the deepest space stories, concept breakdowns, and new releases delivered directly to you. No noise — only cosmos.
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.15 }}
+        >
+          {state === "success" ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="rounded-2xl border border-primary/30 bg-primary/5 px-8 py-10 backdrop-blur-sm"
+            >
+              <div className="text-5xl mb-4">🌌</div>
+              <h3 className="text-2xl font-bold mb-2">You're in the orbit.</h3>
+              <p className="text-muted-foreground">Welcome to Cosmic Chronicles. Expect the extraordinary.</p>
+            </motion.div>
+          ) : state === "already" ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 px-8 py-10 backdrop-blur-sm"
+            >
+              <div className="text-5xl mb-4">✦</div>
+              <h3 className="text-2xl font-bold mb-2">Already aboard.</h3>
+              <p className="text-muted-foreground">This email is already part of the mission. See you in the cosmos.</p>
+            </motion.div>
+          ) : (
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-sm p-6 md:p-8 text-left"
+              style={{ boxShadow: "0 0 60px rgba(168,85,247,0.05)" }}
+            >
+              <div className="flex flex-col md:flex-row gap-4 mb-4">
+                <div className="flex-1 flex flex-col gap-1.5">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                    Name <span className="text-white/20">(optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Explorer"
+                    maxLength={80}
+                    className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-primary/50 focus:outline-none px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors"
+                  />
+                </div>
+                <div className="flex-[1.4] flex flex-col gap-1.5">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                    Email <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@universe.com"
+                    required
+                    className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-primary/50 focus:outline-none px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors"
+                  />
+                </div>
+              </div>
+
+              {state === "error" && (
+                <p className="text-sm text-rose-400 mb-4 font-mono">{errorMsg}</p>
+              )}
+
+              <button
+                type="submit"
+                disabled={state === "loading" || !email.trim()}
+                className="group w-full relative inline-flex items-center justify-center gap-3 rounded-xl overflow-hidden py-4 font-bold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span className="absolute inset-0 bg-gradient-to-r from-primary via-fuchsia-500 to-secondary" />
+                <span className="absolute inset-0 bg-gradient-to-r from-secondary via-fuchsia-500 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                <span className="relative flex items-center gap-2.5">
+                  {state === "loading" ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Transmitting…
+                    </>
+                  ) : (
+                    <>
+                      <ExternalLink className="w-4 h-4" />
+                      Join the Mission
+                    </>
+                  )}
+                </span>
+              </button>
+
+              <p className="mt-4 text-center font-mono text-[10px] text-muted-foreground/50 uppercase tracking-widest">
+                No spam · Unsubscribe any time · Pure cosmos
+              </p>
+            </form>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const { scrollYProgress } = useScroll();
   const yBg = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
@@ -847,6 +998,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Subscribe to the Universe */}
+      <SubscribeSection />
 
       {/* Contact / Collaborate */}
       <section className="relative py-32 md:py-40 z-10 overflow-hidden">
