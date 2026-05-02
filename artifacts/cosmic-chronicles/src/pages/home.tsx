@@ -20,7 +20,7 @@ const CONCEPTS = [
     tag: "Special & General Relativity",
     title: "Time Dilation",
     hook: "Time isn't the same for everyone.",
-    body: "Einstein shattered our common sense: the faster you move, the slower time flows for you. An astronaut orbiting a black hole for a single hour could return to Earth to find a century has passed. Gravity bends time the same way it bends space. Your clock on a mountain ticks faster than one in a valley — GPS satellites have to correct for this every single day. Time is not a universal drumbeat. It's elastic, personal, and relative to your position in the cosmos.",
+    body: "Einstein shattered our common sense: the faster you move, the slower time flows for you. An astronaut orbiting just above the event horizon of a massive black hole for a single hour could return to Earth to find a century has passed — as depicted, with real physics, in Interstellar. Gravity bends time the same way it bends space. Your clock on a mountain ticks faster than one in a valley — GPS satellites have to correct for this effect every single day or navigation errors would compound by kilometres. Time is not a universal drumbeat. It is elastic, personal, and relative to where you stand in the cosmos.",
     accent: "from-amber-500/20 to-orange-600/10",
     border: "hover:border-amber-500/50",
     iconColor: "text-amber-400",
@@ -40,7 +40,7 @@ const CONCEPTS = [
     tag: "Philosophy of Physics",
     title: "Simulation Hypothesis",
     hook: "What if reality is running on code?",
-    body: "If a civilization ever builds a computer powerful enough to simulate conscious minds, they will almost certainly run billions of such simulations. The math is brutal: the odds overwhelmingly favor us being in a simulation rather than the base reality. The quantum world only resolves when observed — as if the universe is lazy-loading. The speed of light looks suspiciously like a processing cap. Physicist Nick Bostrom didn't call this impossible. He called it likely. Elon Musk puts the odds of us living in base reality at one in a billion.",
+    body: "If a civilization ever builds a computer powerful enough to simulate conscious minds, they will almost certainly run billions of such simulations. Philosopher Nick Bostrom's 2003 trilemma says at least one must be true: either all civilizations die before reaching that stage, or they choose not to simulate, or we are almost certainly already in a simulation. He presented this as a logical structure — not a certainty, but an argument that cannot easily be dismissed. Elon Musk has said the odds of us living in base reality are one in billions. The quantum world only resolves when measured — as if the universe renders only what is observed.",
     accent: "from-cyan-500/20 to-sky-600/10",
     border: "hover:border-cyan-500/50",
     iconColor: "text-cyan-400",
@@ -60,7 +60,7 @@ const CONCEPTS = [
     tag: "Quantum Gravity · Unsolved",
     title: "The Black Hole Information Paradox",
     hook: "Nothing escapes a black hole — except the question it leaves behind.",
-    body: "When matter falls past the event horizon, all the information encoded in it — every atom, every memory, every quantum state — appears to vanish. But quantum mechanics has an ironclad law: information cannot be destroyed. Stephen Hawking proved black holes slowly evaporate via radiation, but that radiation is thermal — random, carrying no information. So where does it go? Hawking and Susskind waged a 30-year scientific war over the answer. The current front-runner: the universe stores the data as a 2D hologram on the event horizon itself. The paradox is not yet solved. It may be the deepest question physics has ever asked.",
+    body: "When matter falls past the event horizon, all the information encoded in it — every atom, every quantum state — appears to vanish. But quantum mechanics has an ironclad rule: information cannot be destroyed. Stephen Hawking showed that black holes slowly evaporate via thermal radiation, but that radiation is random — it carries no information out. So where does it go? In 1981 Hawking declared information is lost forever. Leonard Susskind disagreed. Their decades-long dispute — Susskind called it the Black Hole War — ended in 2004 when Hawking publicly conceded. The leading resolution: information is encoded as a 2D hologram on the event horizon and eventually returned, scrambled, in the outgoing radiation. The paradox is still not fully resolved. It may be the deepest question in all of physics.",
     accent: "from-rose-500/20 to-pink-600/10",
     border: "hover:border-rose-500/50",
     iconColor: "text-rose-400",
@@ -69,9 +69,9 @@ const CONCEPTS = [
 
 const QUOTES = [
   {
-    text: "Somewhere, something incredible is waiting to be known.",
+    text: "The cosmos is within us. We are made of star-stuff. We are a way for the universe to know itself.",
     author: "Carl Sagan",
-    role: "Astrophysicist · Cosmos",
+    role: "Astrophysicist · Cosmos, Episode 1 (1980)",
   },
   {
     text: "Look up at the stars and not down at your feet. Try to make sense of what you see, and wonder about what makes the universe exist. Be curious.",
@@ -79,24 +79,24 @@ const QUOTES = [
     role: "Theoretical Physicist · A Brief History of Time",
   },
   {
-    text: "I would rather have questions that can't be answered than answers that can't be questioned.",
+    text: "The first principle is that you must not fool yourself — and you are the easiest person to fool.",
     author: "Richard Feynman",
-    role: "Quantum Physicist · Nobel Laureate",
+    role: "Theoretical Physicist · Nobel Laureate 1965",
   },
   {
     text: "We have peered into a new world, and have seen that it is more mysterious and more complex than we had imagined.",
     author: "Vera Rubin",
-    role: "Pioneer of Dark Matter — long overlooked, never wrong",
+    role: "Astronomer · Pioneer of dark matter evidence, overlooked for the Nobel",
   },
   {
     text: "The simple is the seal of the true. And beauty is the splendor of truth.",
     author: "Subrahmanyan Chandrasekhar",
-    role: "Astrophysicist · Nobel Laureate",
+    role: "Astrophysicist · Nobel Laureate 1983",
   },
   {
-    text: "Science is a great game. It is inspiring and refreshing — the playing field is the universe itself.",
+    text: "I was just lucky enough to stumble on nature's way of sending signals across the universe.",
     author: "Jocelyn Bell Burnell",
-    role: "Discovered Pulsars · Denied the Nobel she earned",
+    role: "Astrophysicist · Discovered pulsars in 1967 as a PhD student",
   },
 ];
 
@@ -420,14 +420,14 @@ export default function Home() {
             className="text-center max-w-3xl mx-auto mb-20"
           >
             <h2 className="text-4xl md:text-6xl font-bold mb-6">The Fabric of Reality</h2>
-            <p className="text-xl text-muted-foreground">Is time relative? Is the Matrix theory dead? We break down complex astrophysics into visceral visual experiences.</p>
+            <p className="text-xl text-muted-foreground">Is time truly relative? Does information survive a black hole? We break down the hardest questions in astrophysics into visceral visual experiences.</p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { title: "Spacetime Curvature", desc: "Gravity isn't a force, it's the curving of space-time around massive objects." },
-              { title: "The Matrix Theory", desc: "Are we living in a simulation? Examining the holographic principle." },
-              { title: "Event Horizon", desc: "The point of no return. What happens when physics breaks down?" }
+              { title: "Spacetime Curvature", desc: "Gravity isn't a force — it is the curvature of spacetime caused by mass and energy, as described by Einstein's general relativity." },
+              { title: "Holographic Principle", desc: "A theory by 't Hooft and Susskind: all the information inside a volume of space may be encoded on its 2D boundary surface — like a cosmic hologram." },
+              { title: "Event Horizon", desc: "The point of no return around a black hole. Beyond it, not even light escapes — and the known laws of physics break down at the singularity within." }
             ].map((item, i) => (
               <motion.div 
                 key={i}
