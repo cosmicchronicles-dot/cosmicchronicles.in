@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, useSpring, animate, useInView } from "framer-motion";
-import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send, Play, Telescope, Atom } from "lucide-react";
+import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send, Play, Telescope, Atom, Share2 } from "lucide-react";
 import StarField from "../components/StarField";
 import CosmicCursor from "../components/CosmicCursor";
 import DeepSpaceTerminal from "../components/DeepSpaceTerminal";
+import QuoteShareModal from "../components/QuoteShareModal";
 import heroAstronaut from "@assets/IMG-20260427-WA0008_1777236041735.jpg";
 import brandedAstronaut from "@assets/IMG-20260427-WA0006_1777236041670.jpg";
 import blackHoleClose from "@assets/IMG_20260427_020652_1777236041892.jpg";
@@ -444,6 +445,7 @@ export default function Home() {
   const { scrollYProgress } = useScroll();
   const yBg = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
   const opacityHero = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  const [shareIdx, setShareIdx] = useState<number | null>(null);
 
   return (
     <main id="top" className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
@@ -451,6 +453,13 @@ export default function Home() {
       <CosmicCursor />
       <StarField />
       <FloatingHeader />
+      {shareIdx !== null && (
+        <QuoteShareModal
+          quotes={QUOTES}
+          initialIndex={shareIdx}
+          onClose={() => setShareIdx(null)}
+        />
+      )}
 
       {/* Hero Section */}
       <section className="relative h-[100dvh] flex items-center justify-center overflow-hidden">
@@ -939,9 +948,21 @@ export default function Home() {
                   {q.text}
                 </blockquote>
                 <figcaption className="relative pt-5 border-t border-white/10">
-                  <div className="font-bold text-foreground">{q.author}</div>
-                  <div className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
-                    {q.role}
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="font-bold text-foreground">{q.author}</div>
+                      <div className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
+                        {q.role}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setShareIdx(i)}
+                      title="Share as Instagram Story"
+                      className="group shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-primary/50 hover:bg-primary/10 transition-all duration-300"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-primary/70 group-hover:text-primary transition-colors" />
+                      <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground group-hover:text-primary/80 transition-colors hidden sm:block">Story</span>
+                    </button>
                   </div>
                 </figcaption>
               </motion.figure>
