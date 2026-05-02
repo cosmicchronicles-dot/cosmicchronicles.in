@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send, Play } from "lucide-react";
+import { motion, useScroll, useTransform, useSpring, animate, useInView } from "framer-motion";
+import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send, Play, Telescope, Atom } from "lucide-react";
+import StarField from "../components/StarField";
+import CosmicCursor from "../components/CosmicCursor";
+import DeepSpaceTerminal from "../components/DeepSpaceTerminal";
 import heroAstronaut from "@assets/IMG-20260427-WA0008_1777236041735.jpg";
 import brandedAstronaut from "@assets/IMG-20260427-WA0006_1777236041670.jpg";
 import blackHoleClose from "@assets/IMG_20260427_020652_1777236041892.jpg";
@@ -231,33 +234,59 @@ function Marquee() {
   );
 }
 
-function Starfield() {
-  const containerRef = useRef<HTMLDivElement>(null);
+function TiltCard({ children, className, style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const container = containerRef.current;
-    container.innerHTML = "";
-    
-    for (let i = 0; i < 150; i++) {
-      const star = document.createElement("div");
-      star.className = "star";
-      star.style.width = Math.random() * 2 + "px";
-      star.style.height = star.style.width;
-      star.style.left = Math.random() * 100 + "%";
-      star.style.top = Math.random() * 100 + "%";
-      star.style.animationDelay = Math.random() * 3 + "s";
-      star.style.animationDuration = 2 + Math.random() * 3 + "s";
-      container.appendChild(star);
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const rx = ((e.clientY - cy) / (rect.height / 2)) * -5;
+    const ry = ((e.clientX - cx) / (rect.width / 2)) * 5;
+    el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.012,1.012,1.012)`;
+  };
+
+  const handleMouseLeave = () => {
+    if (ref.current) {
+      ref.current.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)";
     }
-  }, []);
+  };
 
   return (
-    <div 
-      ref={containerRef} 
-      className="fixed inset-0 z-0 pointer-events-none opacity-50 mix-blend-screen"
-    />
+    <div
+      ref={ref}
+      className={className}
+      style={{ ...style, transition: "transform 0.35s cubic-bezier(0.03,0.98,0.52,0.99)", transformStyle: "preserve-3d", willChange: "transform" }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      {children}
+    </div>
   );
+}
+
+function CountUp({ to, suffix = "", decimals = 0 }: { to: number; suffix?: string; decimals?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const hasRun = useRef(false);
+
+  useEffect(() => {
+    if (!inView || hasRun.current || !ref.current) return;
+    hasRun.current = true;
+    const el = ref.current;
+    const controls = animate(0, to, {
+      duration: 2.2,
+      ease: "easeOut",
+      onUpdate(v) {
+        el.textContent = `${v.toFixed(decimals)}${suffix}`;
+      },
+    });
+    return () => controls.stop();
+  }, [inView, to, suffix, decimals]);
+
+  return <span ref={ref}>0{suffix}</span>;
 }
 
 export default function Home() {
@@ -268,8 +297,9 @@ export default function Home() {
   return (
     <main id="top" className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
       <ScrollProgressBar />
+      <CosmicCursor />
+      <StarField />
       <FloatingHeader />
-      <Starfield />
 
       {/* Hero Section */}
       <section className="relative h-[100dvh] flex items-center justify-center overflow-hidden">
@@ -389,32 +419,37 @@ export default function Home() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.7, delay: i * 0.07 }}
-                className={`group relative rounded-2xl border border-white/10 bg-gradient-to-br ${c.accent} ${c.border} transition-all duration-500 overflow-hidden p-7 md:p-10`}
               >
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-white/[0.03] to-transparent pointer-events-none" />
-                <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-10">
-                  <div className="flex-shrink-0 flex flex-col items-center gap-3">
-                    <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-white/5 border border-white/10 text-3xl">
-                      {c.symbol}
+                <TiltCard
+                  className={`group relative rounded-2xl border border-white/10 bg-gradient-to-br ${c.accent} ${c.border} transition-colors duration-500 overflow-hidden p-7 md:p-10`}
+                >
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-white/[0.03] to-transparent pointer-events-none" />
+                  <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-10">
+                    <div className="flex-shrink-0 flex flex-col items-center gap-3">
+                      <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-white/5 border border-white/10 text-3xl">
+                        {c.symbol}
+                      </div>
+                      <span className={`font-mono text-[10px] tabular-nums ${c.iconColor} opacity-60`}>
+                        {String(i + 1).padStart(2, "0")}&thinsp;/&thinsp;{String(CONCEPTS.length).padStart(2, "0")}
+                      </span>
                     </div>
-                    <span className={`font-mono text-[10px] tabular-nums ${c.iconColor} opacity-60`}>
-                      {String(i + 1).padStart(2, "0")}&thinsp;/&thinsp;{String(CONCEPTS.length).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-3 mb-3">
-                      <span className={`font-mono text-[10px] uppercase tracking-[0.3em] ${c.iconColor}`}>{c.tag}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-3 mb-3">
+                        <span className={`font-mono text-[10px] uppercase tracking-[0.3em] ${c.iconColor}`}>{c.tag}</span>
+                      </div>
+                      <h3 className="text-2xl md:text-3xl font-bold mb-2">{c.title}</h3>
+                      <p className="text-base md:text-lg font-semibold text-foreground/80 mb-4 italic">{c.hook}</p>
+                      <p className="text-base text-muted-foreground leading-relaxed">{c.body}</p>
                     </div>
-                    <h3 className="text-2xl md:text-3xl font-bold mb-2">{c.title}</h3>
-                    <p className="text-base md:text-lg font-semibold text-foreground/80 mb-4 italic">{c.hook}</p>
-                    <p className="text-base text-muted-foreground leading-relaxed">{c.body}</p>
                   </div>
-                </div>
+                </TiltCard>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
+
+      <DeepSpaceTerminal />
 
       {/* Topics / The Matrix */}
       <section className="relative py-32 md:py-48 z-10 overflow-hidden">
@@ -768,50 +803,47 @@ export default function Home() {
       <section className="relative py-24 z-10 bg-white/5 border-y border-white/10">
         <div className="container px-4 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-             <motion.div 
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+            {[
+              {
+                icon: <Eye className="w-7 h-7 text-primary" />,
+                display: <><CountUp to={44} suffix="K+" /></>,
+                label: "Monthly Views",
+                delay: 0,
+              },
+              {
+                icon: <Users className="w-7 h-7 text-secondary" />,
+                display: <><CountUp to={12} suffix="+" /></>,
+                label: "Cosmic Topics",
+                delay: 0.12,
+              },
+              {
+                icon: <Telescope className="w-7 h-7 text-cyan-400" />,
+                display: <><CountUp to={5} /></>,
+                label: "Mind-Bending Concepts",
+                delay: 0.24,
+              },
+              {
+                icon: <Atom className="w-7 h-7 text-fuchsia-400" />,
+                display: <><CountUp to={365} suffix=" days" /></>,
+                label: "Content Every Year",
+                delay: 0.36,
+              },
+            ].map(({ icon, display, label, delay }) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="flex flex-col items-center"
+                transition={{ duration: 0.6, delay }}
+                className="flex flex-col items-center gap-3"
               >
-                <Eye className="w-8 h-8 text-primary mb-4" />
-                <h4 className="text-4xl font-bold mb-2">44K+</h4>
-                <p className="text-sm font-mono text-muted-foreground uppercase tracking-wider">Views/Month</p>
-             </motion.div>
-             <motion.div 
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="flex flex-col items-center"
-              >
-                <Users className="w-8 h-8 text-secondary mb-4" />
-                <h4 className="text-4xl font-bold mb-2">Expanding</h4>
-                <p className="text-sm font-mono text-muted-foreground uppercase tracking-wider">Audience</p>
-             </motion.div>
-             <motion.div 
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="flex flex-col items-center"
-              >
-                <div className="text-3xl mb-4">🌌</div>
-                <h4 className="text-4xl font-bold mb-2">Daily</h4>
-                <p className="text-sm font-mono text-muted-foreground uppercase tracking-wider">Cosmic Drops</p>
-             </motion.div>
-             <motion.div 
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="flex flex-col items-center"
-              >
-                <div className="text-3xl mb-4">⚛️</div>
-                <h4 className="text-4xl font-bold mb-2">Infinite</h4>
-                <p className="text-sm font-mono text-muted-foreground uppercase tracking-wider">Curiosity</p>
-             </motion.div>
+                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/5 border border-white/10">
+                  {icon}
+                </div>
+                <h4 className="text-3xl md:text-4xl font-bold tabular-nums">{display}</h4>
+                <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
