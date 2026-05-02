@@ -1,6 +1,8 @@
 import cron from "node-cron";
 import { sendQuoteOfTheDay } from "./mailer.js";
 import { logger } from "./logger.js";
+import { db, subscribersTable } from "@workspace/db";
+import { desc } from "drizzle-orm";
 
 const QUOTES = [
   {
@@ -36,7 +38,6 @@ const QUOTES = [
 ];
 
 export function getQuoteForDate(date: Date) {
-  // Use the day-of-year as a seed so every day gets a unique, consistent quote
   const start = new Date(date.getFullYear(), 0, 0);
   const diff = date.getTime() - start.getTime();
   const dayOfYear = Math.floor(diff / 86_400_000);
@@ -46,11 +47,28 @@ export function getQuoteForDate(date: Date) {
 export async function dispatchQotd() {
   const quote = getQuoteForDate(new Date());
   logger.info({ author: quote.author }, "Dispatching Quote of the Day email");
-  await sendQuoteOfTheDay(quote);
+
+  // Fetch the newest subscriber to spotlight in the email
+  let newest: { name: string | null; email: string; subscribedAt: Date | string } | null = null;
+  try {
+    const rows = await db
+      .select({
+        name: subscribersTable.name,
+        email: subscribersTable.email,
+        subscribedAt: subscribersTable.subscribedAt,
+      })
+      .from(subscribersTable)
+      .orderBy(desc(subscribersTable.subscribedAt))
+      .limit(1);
+    newest = rows[0] ?? null;
+  } catch (err) {
+    logger.warn({ err }, "Could not fetch newest subscriber for QOTD spotlight");
+  }
+
+  await sendQuoteOfTheDay(quote, newest);
 }
 
 export function startQotdCron() {
-  // Fire at midnight IST every day
   cron.schedule("0 0 * * *", dispatchQotd, { timezone: "Asia/Kolkata" });
   logger.info("Quote-of-the-Day cron scheduled (midnight IST)");
 }
