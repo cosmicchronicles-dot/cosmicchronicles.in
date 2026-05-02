@@ -14,6 +14,59 @@ const FACEBOOK_URL = "https://www.facebook.com/share/18WesKetYe/";
 const EMAIL = "cosmicchronicles483@gmail.com";
 const MAILTO = `mailto:${EMAIL}?subject=Collaboration%20%E2%80%94%20Cosmic%20Chronicles&body=Hi%20Cosmic%20Chronicles%20team%2C%0A%0AI%27d%20like%20to%20connect%20regarding%3A%20`;
 
+const CONCEPTS = [
+  {
+    symbol: "⏳",
+    tag: "Special & General Relativity",
+    title: "Time Dilation",
+    hook: "Time isn't the same for everyone.",
+    body: "Einstein shattered our common sense: the faster you move, the slower time flows for you. An astronaut orbiting a black hole for a single hour could return to Earth to find a century has passed. Gravity bends time the same way it bends space. Your clock on a mountain ticks faster than one in a valley — GPS satellites have to correct for this every single day. Time is not a universal drumbeat. It's elastic, personal, and relative to your position in the cosmos.",
+    accent: "from-amber-500/20 to-orange-600/10",
+    border: "hover:border-amber-500/50",
+    iconColor: "text-amber-400",
+  },
+  {
+    symbol: "🌌",
+    tag: "Quantum Mechanics & Cosmology",
+    title: "Multiverse Theory",
+    hook: "There may be infinite versions of you.",
+    body: "Every quantum decision point — every particle that could go left or right — may spawn an entirely new universe where the other outcome played out. Not metaphor. Not science fiction. Some of the most serious physicists on Earth believe there are infinite parallel realities branching off every fraction of a second. A universe where you took the other job. A universe where life never started on Earth at all. The Many-Worlds interpretation says none of those possibilities are ever destroyed — they just happen elsewhere.",
+    accent: "from-violet-500/20 to-indigo-600/10",
+    border: "hover:border-violet-500/50",
+    iconColor: "text-violet-400",
+  },
+  {
+    symbol: "🧠",
+    tag: "Philosophy of Physics",
+    title: "Simulation Hypothesis",
+    hook: "What if reality is running on code?",
+    body: "If a civilization ever builds a computer powerful enough to simulate conscious minds, they will almost certainly run billions of such simulations. The math is brutal: the odds overwhelmingly favor us being in a simulation rather than the base reality. The quantum world only resolves when observed — as if the universe is lazy-loading. The speed of light looks suspiciously like a processing cap. Physicist Nick Bostrom didn't call this impossible. He called it likely. Elon Musk puts the odds of us living in base reality at one in a billion.",
+    accent: "from-cyan-500/20 to-sky-600/10",
+    border: "hover:border-cyan-500/50",
+    iconColor: "text-cyan-400",
+  },
+  {
+    symbol: "👽",
+    tag: "Astrobiology & SETI",
+    title: "The Fermi Paradox",
+    hook: "The universe is 13.8 billion years old. Where is everyone?",
+    body: "Our galaxy alone contains 400 billion stars, millions of which are older than our Sun with Earth-like planets in the habitable zone. The math screams that intelligent life should be everywhere. Yet we have found precisely zero signals, zero visitors, zero signs. This is the Fermi Paradox — the terrifying silence of a universe that should be loud. Either life is unimaginably rare (and we are cosmically alone), or advanced civilizations hit a Great Filter that destroys them before they can reach the stars. The worst possibility: the filter is still ahead of us.",
+    accent: "from-green-500/20 to-emerald-600/10",
+    border: "hover:border-green-500/50",
+    iconColor: "text-green-400",
+  },
+  {
+    symbol: "🕳️",
+    tag: "Quantum Gravity · Unsolved",
+    title: "The Black Hole Information Paradox",
+    hook: "Nothing escapes a black hole — except the question it leaves behind.",
+    body: "When matter falls past the event horizon, all the information encoded in it — every atom, every memory, every quantum state — appears to vanish. But quantum mechanics has an ironclad law: information cannot be destroyed. Stephen Hawking proved black holes slowly evaporate via radiation, but that radiation is thermal — random, carrying no information. So where does it go? Hawking and Susskind waged a 30-year scientific war over the answer. The current front-runner: the universe stores the data as a 2D hologram on the event horizon itself. The paradox is not yet solved. It may be the deepest question physics has ever asked.",
+    accent: "from-rose-500/20 to-pink-600/10",
+    border: "hover:border-rose-500/50",
+    iconColor: "text-rose-400",
+  },
+];
+
 const QUOTES = [
   {
     text: "Somewhere, something incredible is waiting to be known.",
@@ -257,6 +310,52 @@ export default function Home() {
               <img src={blackHoleClose} alt="Black hole accretion disk" className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Mind-Bending Concepts */}
+      <section className="relative py-32 md:py-48 z-10 bg-background overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.035] bg-[radial-gradient(ellipse_at_top_left,#a855f7,transparent_50%),radial-gradient(ellipse_at_bottom_right,#f97316,transparent_50%)]" />
+        <div className="container relative px-4 md:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center max-w-3xl mx-auto mb-20"
+          >
+            <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary mb-4">The Deep End</p>
+            <h2 className="text-4xl md:text-6xl font-bold mb-6">Concepts That Break Your Brain</h2>
+            <p className="text-lg text-muted-foreground">Five ideas from the frontier of physics and cosmology that will make you question everything you think you know about reality.</p>
+          </motion.div>
+
+          <div className="flex flex-col gap-6 max-w-4xl mx-auto">
+            {CONCEPTS.map((c, i) => (
+              <motion.div
+                key={c.title}
+                initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.7, delay: i * 0.07 }}
+                className={`group relative rounded-2xl border border-white/10 bg-gradient-to-br ${c.accent} ${c.border} transition-all duration-500 overflow-hidden p-7 md:p-10`}
+              >
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-white/[0.03] to-transparent pointer-events-none" />
+                <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-10">
+                  <div className="flex-shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-white/5 border border-white/10 text-3xl">
+                    {c.symbol}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
+                      <span className={`font-mono text-[10px] uppercase tracking-[0.3em] ${c.iconColor}`}>{c.tag}</span>
+                    </div>
+                    <h3 className="text-2xl md:text-3xl font-bold mb-2">{c.title}</h3>
+                    <p className="text-base md:text-lg font-semibold text-foreground/80 mb-4 italic">{c.hook}</p>
+                    <p className="text-base text-muted-foreground leading-relaxed">{c.body}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
