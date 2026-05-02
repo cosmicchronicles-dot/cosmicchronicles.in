@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { motion, useScroll, useTransform, useSpring, animate, useInView } from "framer-motion";
 import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send, Play, Telescope, Atom, Share2 } from "lucide-react";
 import StarField from "../components/StarField";
 import CosmicCursor from "../components/CosmicCursor";
 import DeepSpaceTerminal from "../components/DeepSpaceTerminal";
-import QuoteShareModal from "../components/QuoteShareModal";
+const QuoteShareModal = lazy(() => import("../components/QuoteShareModal"));
 import heroAstronaut from "@assets/IMG-20260427-WA0008_1777236041735.jpg";
 import brandedAstronaut from "@assets/IMG-20260427-WA0006_1777236041670.jpg";
 import blackHoleClose from "@assets/IMG_20260427_020652_1777236041892.jpg";
@@ -454,11 +454,13 @@ export default function Home() {
       <StarField />
       <FloatingHeader />
       {shareIdx !== null && (
-        <QuoteShareModal
-          quotes={QUOTES}
-          initialIndex={shareIdx}
-          onClose={() => setShareIdx(null)}
-        />
+        <Suspense fallback={null}>
+          <QuoteShareModal
+            quotes={QUOTES}
+            initialIndex={shareIdx}
+            onClose={() => setShareIdx(null)}
+          />
+        </Suspense>
       )}
 
       {/* Hero Section */}
