@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { ExternalLink, Eye, Users, ChevronDown, Instagram, Facebook, ArrowUpRight, Mail, Quote, Send } from "lucide-react";
 import heroAstronaut from "@assets/IMG-20260427-WA0008_1777236041735.jpg";
 import brandedAstronaut from "@assets/IMG-20260427-WA0006_1777236041670.jpg";
@@ -183,6 +183,43 @@ function FloatingHeader() {
   );
 }
 
+function ScrollProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 300, damping: 30, restDelta: 0.001 });
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left bg-gradient-to-r from-primary via-fuchsia-400 to-secondary pointer-events-none"
+    />
+  );
+}
+
+const MARQUEE_ITEMS = [
+  "Time Dilation", "Multiverse Theory", "Black Hole Paradox",
+  "Simulation Hypothesis", "Fermi Paradox", "Dark Matter",
+  "Hawking Radiation", "Event Horizon", "Quantum Entanglement",
+  "Spacetime Curvature", "Neutron Stars", "Dark Energy",
+  "Holographic Principle", "Wormholes", "Singularity",
+];
+
+function Marquee() {
+  const doubled = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+  return (
+    <div className="relative w-full overflow-hidden border-y border-white/8 bg-white/[0.02] py-4">
+      <div className="marquee-track flex gap-0 whitespace-nowrap">
+        {doubled.map((item, i) => (
+          <span key={i} className="inline-flex items-center gap-6 px-6">
+            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground/80">
+              {item}
+            </span>
+            <span className="text-primary/40 text-xs">·</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Starfield() {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -219,6 +256,7 @@ export default function Home() {
 
   return (
     <main id="top" className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
+      <ScrollProgressBar />
       <FloatingHeader />
       <Starfield />
 
@@ -279,6 +317,8 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      <Marquee />
 
       {/* Intro / The Universe Unveiled */}
       <section className="relative py-32 md:py-48 z-10 border-t border-white/5 bg-background">
@@ -342,8 +382,13 @@ export default function Home() {
               >
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-white/[0.03] to-transparent pointer-events-none" />
                 <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-10">
-                  <div className="flex-shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-white/5 border border-white/10 text-3xl">
-                    {c.symbol}
+                  <div className="flex-shrink-0 flex flex-col items-center gap-3">
+                    <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-white/5 border border-white/10 text-3xl">
+                      {c.symbol}
+                    </div>
+                    <span className={`font-mono text-[10px] tabular-nums ${c.iconColor} opacity-60`}>
+                      {String(i + 1).padStart(2, "0")}&thinsp;/&thinsp;{String(CONCEPTS.length).padStart(2, "0")}
+                    </span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-3 mb-3">
@@ -747,14 +792,101 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer / Connect */}
-      <footer className="relative py-32 z-10 bg-background overflow-hidden text-center">
-        <div className="container relative z-10 px-4 md:px-6">
-          <h2 className="text-4xl md:text-7xl font-bold mb-8">Join the Observer Effect.</h2>
-          <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">Follow Cosmic Chronicles to continuously expand your understanding of the universe.</p>
-          <a href="https://cosmicchronicles.in" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center text-2xl md:text-4xl font-bold hover:text-primary transition-colors cosmic-gradient-text border-b-2 border-primary/30 hover:border-primary pb-2">
-            cosmicchronicles.in
-          </a>
+      {/* Footer */}
+      <footer className="relative z-10 bg-background border-t border-white/8 overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(ellipse_at_bottom,#a855f7,transparent_60%)] pointer-events-none" />
+
+        {/* Top footer — brand + links */}
+        <div className="container relative px-4 md:px-6 py-16 md:py-20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
+
+            {/* Brand column */}
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 animate-ping" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
+                </span>
+                <span className="font-mono text-xs uppercase tracking-[0.3em] text-foreground/90">Cosmic Chronicles</span>
+              </div>
+              <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
+                Where ancient light meets a new kind of intelligence. Astrophysics, cosmology, and the deepest questions — visualised for everyone.
+              </p>
+              <a
+                href="https://cosmicchronicles.in"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-mono text-primary/80 hover:text-primary transition-colors mt-1"
+              >
+                cosmicchronicles.in <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            {/* Explore column */}
+            <div className="flex flex-col gap-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/60 mb-1">Explore</p>
+              {[
+                { label: "Time Dilation", sub: "Special & General Relativity" },
+                { label: "Multiverse Theory", sub: "Quantum Cosmology" },
+                { label: "Simulation Hypothesis", sub: "Philosophy of Physics" },
+                { label: "Fermi Paradox", sub: "Astrobiology & SETI" },
+                { label: "Black Hole Paradox", sub: "Quantum Gravity" },
+              ].map((item) => (
+                <div key={item.label} className="group flex flex-col">
+                  <span className="text-sm font-medium text-foreground/80 group-hover:text-primary transition-colors">{item.label}</span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground/50">{item.sub}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Connect column */}
+            <div className="flex flex-col gap-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/60 mb-1">Connect</p>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <span className="flex items-center justify-center w-8 h-8 rounded-full border border-white/10 bg-white/5 group-hover:border-pink-500/50 transition-colors">
+                  <Instagram className="w-3.5 h-3.5" />
+                </span>
+                Instagram
+              </a>
+              <a
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <span className="flex items-center justify-center w-8 h-8 rounded-full border border-white/10 bg-white/5 group-hover:border-blue-500/50 transition-colors">
+                  <Facebook className="w-3.5 h-3.5" />
+                </span>
+                Facebook
+              </a>
+              <a
+                href={MAILTO}
+                className="group inline-flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <span className="flex items-center justify-center w-8 h-8 rounded-full border border-white/10 bg-white/5 group-hover:border-primary/50 transition-colors">
+                  <Mail className="w-3.5 h-3.5" />
+                </span>
+                {EMAIL}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-white/8">
+          <div className="container px-4 md:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground/50">
+              &copy; {new Date().getFullYear()} Cosmic Chronicles · All rights reserved
+            </p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground/40">
+              Made with curiosity · cosmicchronicles.in
+            </p>
+          </div>
         </div>
       </footer>
     </main>
