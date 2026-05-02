@@ -3,6 +3,7 @@ import { db, subscribersTable } from "@workspace/db";
 import { createHmac } from "crypto";
 import { desc, ilike, or, eq } from "drizzle-orm";
 import { dispatchQotd } from "../lib/quoteCron.js";
+import { sendBroadcast } from "../lib/mailer.js";
 
 const router: IRouter = Router();
 
@@ -108,6 +109,44 @@ router.delete("/admin/subscribers/:id", requireAdmin, async (req: Request, res: 
     req.log.error({ err }, "Delete error");
     res.status(500).json({ error: "Delete failed" });
   }
+});
+
+// POST /api/admin/broadcast
+router.post("/admin/broadcast", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const { subject, message } = req.body as { subject?: string; message?: string };
+  if (!subject?.trim() || !message?.trim()) {
+    res.status(400).json({ error: "Subject and message are required" });
+    return;
+  }
+  if (subject.length > 120) {
+    res.status(400).json({ error: "Subject too long (max 120 chars)" });
+    return;
+  }
+  if (message.length > 6000) {
+    res.status(400).json({ error: "Message too long (max 6000 chars)" });
+    return;
+  }
+
+  let recipients: { email: string; name: string | null }[] = [];
+  try {
+    recipients = await db
+      .select({ email: subscribersTable.email, name: subscribersTable.name })
+      .from(subscribersTable)
+      .orderBy(desc(subscribersTable.subscribedAt));
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch subscribers for broadcast");
+    res.status(500).json({ error: "Could not load subscribers" });
+    return;
+  }
+
+  // Respond immediately — sending happens in the background
+  req.log.info({ subject, recipientCount: recipients.length }, "Broadcast queued");
+  res.json({ message: "broadcast_queued", recipientCount: recipients.length });
+
+  // Fire-and-forget — never blocks the response
+  sendBroadcast(subject.trim(), message.trim(), recipients).catch((err) => {
+    req.log.error({ err }, "Broadcast background send error");
+  });
 });
 
 // POST /api/admin/send-qotd  — manual trigger for testing

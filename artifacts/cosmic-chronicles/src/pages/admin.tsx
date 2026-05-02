@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogOut, Search, Download, Trash2, Users, RefreshCw, Shield, Eye, EyeOff, Send } from "lucide-react";
+import { LogOut, Search, Download, Trash2, Users, RefreshCw, Shield, Eye, EyeOff, Send, Radio, ChevronDown } from "lucide-react";
 
 const TOKEN_KEY = "cc_admin_token";
 
@@ -127,6 +127,12 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   const [deleting, setDeleting] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [qotdStatus, setQotdStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const [broadcastSubject, setBroadcastSubject] = useState("");
+  const [broadcastMessage, setBroadcastMessage] = useState("");
+  const [broadcastConfirm, setBroadcastConfirm] = useState(false);
+  const [broadcastStatus, setBroadcastStatus] = useState<"idle" | "sending" | "queued" | "error">("idle");
+  const [broadcastResult, setBroadcastResult] = useState<{ recipientCount: number } | null>(null);
 
   const fetchSubscribers = useCallback(async (q = "") => {
     setLoading(true);
@@ -179,6 +185,37 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
     } catch {
       setQotdStatus("error");
       setTimeout(() => setQotdStatus("idle"), 4000);
+    }
+  };
+
+  const handleBroadcast = async () => {
+    if (!broadcastSubject.trim() || !broadcastMessage.trim()) return;
+    setBroadcastStatus("sending");
+    setBroadcastConfirm(false);
+    try {
+      const res = await fetch("/api/admin/broadcast", {
+        method: "POST",
+        headers: authHeaders(token),
+        body: JSON.stringify({ subject: broadcastSubject.trim(), message: broadcastMessage.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setBroadcastStatus("queued");
+        setBroadcastResult({ recipientCount: data.recipientCount ?? 0 });
+        setTimeout(() => {
+          setBroadcastStatus("idle");
+          setBroadcastSubject("");
+          setBroadcastMessage("");
+          setBroadcastResult(null);
+          setBroadcastOpen(false);
+        }, 5000);
+      } else {
+        setBroadcastStatus("error");
+        setTimeout(() => setBroadcastStatus("idle"), 5000);
+      }
+    } catch {
+      setBroadcastStatus("error");
+      setTimeout(() => setBroadcastStatus("idle"), 5000);
     }
   };
 
@@ -343,6 +380,154 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         <p className="mt-4 text-center font-mono text-[10px] text-white/20 uppercase tracking-widest">
           {subscribers.length} of {total} subscribers shown
         </p>
+
+        {/* Broadcast Panel */}
+        <div className="mt-10 rounded-2xl border border-white/8 overflow-hidden">
+          <button
+            onClick={() => setBroadcastOpen((v) => !v)}
+            className="w-full flex items-center justify-between px-6 py-4 bg-white/[0.02] hover:bg-white/[0.04] transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Radio className="w-3.5 h-3.5 text-primary" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-semibold text-white">Broadcast to Subscribers</p>
+                <p className="font-mono text-[10px] text-white/30 uppercase tracking-wider mt-0.5">
+                  Send a message to all {total} subscribers
+                </p>
+              </div>
+            </div>
+            <ChevronDown className={`w-4 h-4 text-white/30 transition-transform duration-300 ${broadcastOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          <AnimatePresence>
+            {broadcastOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+                className="overflow-hidden"
+              >
+                <div className="px-6 py-6 border-t border-white/8 flex flex-col gap-5">
+                  {/* Note */}
+                  <div className="flex gap-3 rounded-xl bg-amber-500/5 border border-amber-500/20 px-4 py-3">
+                    <span className="text-amber-400 shrink-0 mt-0.5">⚠</span>
+                    <p className="text-xs text-amber-300/70 leading-relaxed">
+                      To send to all subscribers, verify your domain at{" "}
+                      <a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer" className="underline text-amber-300">resend.com/domains</a>
+                      {" "}first. Until then, broadcasts will only reach{" "}
+                      <span className="text-amber-300">cosmicchronicles483@gmail.com</span> as a preview.
+                    </p>
+                  </div>
+
+                  {/* Subject */}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/40">
+                      Subject
+                    </label>
+                    <input
+                      type="text"
+                      value={broadcastSubject}
+                      onChange={(e) => setBroadcastSubject(e.target.value)}
+                      maxLength={120}
+                      placeholder="e.g. The Black Hole at the Centre of Our Galaxy"
+                      className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-primary/50 focus:outline-none px-4 py-3 text-sm text-white placeholder:text-white/20 transition-colors"
+                      disabled={broadcastStatus === "sending" || broadcastStatus === "queued"}
+                    />
+                    <p className="text-right font-mono text-[10px] text-white/20">{broadcastSubject.length}/120</p>
+                  </div>
+
+                  {/* Message */}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/40">
+                      Message
+                    </label>
+                    <textarea
+                      value={broadcastMessage}
+                      onChange={(e) => setBroadcastMessage(e.target.value)}
+                      maxLength={6000}
+                      rows={7}
+                      placeholder={"Write your message here.\n\nBlank lines create new paragraphs in the email.\n\nYou can write naturally — it will be formatted automatically."}
+                      className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-primary/50 focus:outline-none px-4 py-3 text-sm text-white placeholder:text-white/20 transition-colors resize-none leading-relaxed"
+                      disabled={broadcastStatus === "sending" || broadcastStatus === "queued"}
+                    />
+                    <p className="text-right font-mono text-[10px] text-white/20">{broadcastMessage.length}/6000</p>
+                  </div>
+
+                  {/* Actions */}
+                  {!broadcastConfirm ? (
+                    <button
+                      onClick={() => setBroadcastConfirm(true)}
+                      disabled={!broadcastSubject.trim() || !broadcastMessage.trim() || total === 0 || broadcastStatus === "sending" || broadcastStatus === "queued"}
+                      className="group relative inline-flex items-center justify-center gap-2 rounded-xl overflow-hidden py-3.5 font-semibold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <span className="absolute inset-0 bg-gradient-to-r from-primary via-fuchsia-500 to-secondary" />
+                      <span className="absolute inset-0 bg-gradient-to-r from-secondary via-fuchsia-500 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-700 group-disabled:opacity-0" />
+                      <Radio className="relative w-4 h-4" />
+                      <span className="relative">Send to {total} subscriber{total !== 1 ? "s" : ""}</span>
+                    </button>
+                  ) : (
+                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 flex flex-col gap-3">
+                      <p className="text-sm text-white font-semibold">Confirm broadcast?</p>
+                      <p className="text-xs text-white/50">
+                        This will send <span className="text-white">&ldquo;{broadcastSubject}&rdquo;</span> to{" "}
+                        <span className="text-white font-semibold">{total} subscriber{total !== 1 ? "s" : ""}</span>. This cannot be undone.
+                      </p>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={handleBroadcast}
+                          className="flex-1 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-sm font-semibold hover:bg-rose-500/30 transition-colors"
+                        >
+                          {broadcastStatus === "sending" ? (
+                            <span className="flex items-center justify-center gap-2">
+                              <span className="w-4 h-4 border-2 border-rose-400/20 border-t-rose-400 rounded-full animate-spin" />
+                              Sending…
+                            </span>
+                          ) : "Yes, send it"}
+                        </button>
+                        <button
+                          onClick={() => setBroadcastConfirm(false)}
+                          className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/50 text-sm font-semibold hover:bg-white/10 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Result */}
+                  <AnimatePresence>
+                    {broadcastStatus === "queued" && broadcastResult && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="rounded-xl border border-green-500/30 bg-green-500/5 px-4 py-3 flex items-center gap-3"
+                      >
+                        <span className="text-green-400 text-lg">✓</span>
+                        <p className="text-sm text-green-300">
+                          Broadcast queued for <span className="font-semibold">{broadcastResult.recipientCount}</span> recipient{broadcastResult.recipientCount !== 1 ? "s" : ""}. Emails are sending in the background.
+                        </p>
+                      </motion.div>
+                    )}
+                    {broadcastStatus === "error" && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="rounded-xl border border-rose-500/30 bg-rose-500/5 px-4 py-3"
+                      >
+                        <p className="text-sm text-rose-300">Something went wrong. Check the server logs and try again.</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </main>
     </div>
   );

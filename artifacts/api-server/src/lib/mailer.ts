@@ -139,6 +139,90 @@ export async function sendWelcomeEmail(email: string, name: string | null | unde
   }
 }
 
+// ─── Broadcast (to all subscribers) ──────────────────────────────────────────
+
+export interface BroadcastRecipient {
+  email: string;
+  name: string | null;
+}
+
+export async function sendBroadcast(
+  subject: string,
+  message: string,
+  recipients: BroadcastRecipient[]
+) {
+  if (recipients.length === 0) {
+    logger.warn("Broadcast called with 0 recipients — skipping");
+    return;
+  }
+
+  const key = process.env["RESEND_API_KEY"];
+  if (!key) {
+    logger.warn("RESEND_API_KEY not set — skipping broadcast");
+    return;
+  }
+
+  // Convert plain text message to HTML paragraphs
+  const htmlBody = message
+    .split(/\n\n+/)
+    .map((p) => `<p style="margin:0 0 16px;font-size:15px;color:#94a3b8;line-height:1.75;">${p.replace(/\n/g, "<br/>")}</p>`)
+    .join("");
+
+  let sent = 0;
+  let failed = 0;
+
+  for (const recipient of recipients) {
+    const displayName = recipient.name?.trim() || "Explorer";
+    const html = `
+<!DOCTYPE html><html><head><meta charset="utf-8"/></head>
+<body style="margin:0;padding:0;background:#050510;font-family:'Segoe UI',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#050510;padding:40px 20px;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#0d0d1a;border-radius:16px;border:1px solid rgba(168,85,247,0.2);overflow:hidden;max-width:560px;width:100%;">
+        <tr><td style="background:linear-gradient(90deg,#7c3aed,#a855f7,#06b6d4);padding:4px 0;"></td></tr>
+        <tr><td style="padding:36px 36px 28px;">
+          <p style="margin:0 0 6px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#a855f7;font-family:monospace;">Cosmic Chronicles</p>
+          <h1 style="margin:0 0 24px;font-size:22px;font-weight:700;color:#ffffff;line-height:1.35;">Hi ${displayName},</h1>
+          ${htmlBody}
+          <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid rgba(255,255,255,0.06);margin-top:28px;padding-top:24px;">
+            <tr><td>
+              <a href="https://www.instagram.com/cosmicchronicles.in" style="font-size:12px;color:#a855f7;text-decoration:none;font-family:monospace;">@cosmicchronicles.in</a>
+              <span style="font-size:12px;color:#334155;margin:0 8px;">·</span>
+              <a href="https://cosmicchronicles.in" style="font-size:12px;color:#475569;text-decoration:none;">cosmicchronicles.in</a>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:14px 36px 22px;border-top:1px solid rgba(255,255,255,0.04);">
+          <p style="margin:0;font-size:11px;color:#1e293b;font-family:monospace;">COSMIC CHRONICLES · Broadcast</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+    try {
+      await resend({
+        from: "Cosmic Chronicles <onboarding@resend.dev>",
+        to: [recipient.email],
+        subject,
+        html,
+        text: `Hi ${displayName},\n\n${message}\n\n— Cosmic Chronicles\n@cosmicchronicles.in · cosmicchronicles.in`,
+      });
+      sent++;
+    } catch (err) {
+      failed++;
+      logger.error({ err, email: recipient.email }, "Broadcast send failed for recipient");
+    }
+
+    // 120ms pause between sends — stays well within Resend rate limits
+    if (recipients.indexOf(recipient) < recipients.length - 1) {
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  }
+
+  logger.info({ sent, failed, total: recipients.length }, "Broadcast complete");
+}
+
 // ─── Quote of the Day (to admin, with newest subscriber spotlight) ─────────────
 
 export interface NewestSubscriber {
