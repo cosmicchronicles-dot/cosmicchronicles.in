@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogOut, Search, Download, Trash2, Users, RefreshCw, Shield, Eye, EyeOff } from "lucide-react";
+import { LogOut, Search, Download, Trash2, Users, RefreshCw, Shield, Eye, EyeOff, Send } from "lucide-react";
 
 const TOKEN_KEY = "cc_admin_token";
 
@@ -126,6 +126,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [qotdStatus, setQotdStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   const fetchSubscribers = useCallback(async (q = "") => {
     setLoading(true);
@@ -161,6 +162,23 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
       setTotal((t) => t - 1);
     } finally {
       setDeleting(null);
+    }
+  };
+
+  const sendQotd = async () => {
+    setQotdStatus("sending");
+    try {
+      const res = await fetch("/api/admin/send-qotd", { method: "POST", headers: authHeaders(token) });
+      if (res.ok) {
+        setQotdStatus("sent");
+        setTimeout(() => setQotdStatus("idle"), 4000);
+      } else {
+        setQotdStatus("error");
+        setTimeout(() => setQotdStatus("idle"), 4000);
+      }
+    } catch {
+      setQotdStatus("error");
+      setTimeout(() => setQotdStatus("idle"), 4000);
     }
   };
 
@@ -245,6 +263,28 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           >
             <Download className="w-4 h-4" />
             Export CSV
+          </button>
+          <button
+            onClick={sendQotd}
+            disabled={qotdStatus === "sending"}
+            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-mono transition-all ${
+              qotdStatus === "sent"
+                ? "bg-green-500/10 border-green-500/40 text-green-400"
+                : qotdStatus === "error"
+                  ? "bg-rose-500/10 border-rose-500/40 text-rose-400"
+                  : "bg-primary/10 border-primary/30 hover:bg-primary/20 text-primary"
+            } disabled:opacity-60`}
+            title="Send today's Quote of the Day email with Story card PNG attached"
+          >
+            {qotdStatus === "sending" ? (
+              <><span className="w-4 h-4 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />Sending…</>
+            ) : qotdStatus === "sent" ? (
+              <><span className="text-base leading-none">✓</span>Sent!</>
+            ) : qotdStatus === "error" ? (
+              <>✗ Failed</>
+            ) : (
+              <><Send className="w-4 h-4" />Send QOTD</>
+            )}
           </button>
         </div>
 

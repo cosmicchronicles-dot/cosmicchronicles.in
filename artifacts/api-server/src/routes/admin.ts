@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request, type Response, type NextFunction } 
 import { db, subscribersTable } from "@workspace/db";
 import { createHmac } from "crypto";
 import { desc, ilike, or, eq } from "drizzle-orm";
+import { dispatchQotd } from "../lib/quoteCron.js";
 
 const router: IRouter = Router();
 
@@ -106,6 +107,18 @@ router.delete("/admin/subscribers/:id", requireAdmin, async (req: Request, res: 
   } catch (err) {
     req.log.error({ err }, "Delete error");
     res.status(500).json({ error: "Delete failed" });
+  }
+});
+
+// POST /api/admin/send-qotd  — manual trigger for testing
+router.post("/admin/send-qotd", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  try {
+    await dispatchQotd();
+    req.log.info("QOTD email manually triggered");
+    res.json({ message: "Quote of the Day email sent" });
+  } catch (err) {
+    req.log.error({ err }, "Failed to send QOTD email");
+    res.status(500).json({ error: "Failed to send QOTD email" });
   }
 });
 
